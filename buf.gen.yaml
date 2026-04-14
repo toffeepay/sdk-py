@@ -1,0 +1,13 @@
+version: v2
+plugins:
+  - remote: buf.build/protocolbuffers/python
+    out: toffeepay/_gen
+  - remote: buf.build/protocolbuffers/pyi
+    out: toffeepay/_gen
+  - remote: buf.build/connectrpc/python
+    out: toffeepay/_gen
+inputs:
+  - module: buf.build/toffeepay/toffee
+    paths:
+      - pay/v1
+      - wallet/v1

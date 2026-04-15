@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import toffeepay._gen  # noqa: F401 — registers _gen on sys.path
-
 from dataclasses import dataclass
 from typing import Literal
 
@@ -45,9 +43,6 @@ class Config:
     environment: Literal["production", "sandbox"] = "production"
     """Selects between production and sandbox. Defaults to production."""
 
-    base_url: str = ""
-    """Overrides the environment-derived base URL."""
-
 
 class Toffee:
     """Client for the ToffeePay API.
@@ -69,9 +64,7 @@ class Toffee:
     deposits: DepositService
 
     def __init__(self, cfg: Config) -> None:
-        base_url = cfg.base_url or (
-            SANDBOX_URL if cfg.environment == "sandbox" else PRODUCTION_URL
-        )
+        base_url = SANDBOX_URL if cfg.environment == "sandbox" else PRODUCTION_URL
         interceptors = [_AuthInterceptor(cfg.access_token)]
 
         payment_client = PaymentServiceClient(base_url, interceptors=interceptors)
@@ -83,6 +76,19 @@ class Toffee:
         self.refunds = RefundService(refund_client)
         self.accounts = AccountService(account_client)
         self.deposits = DepositService(account_client)
+        self._clients = [payment_client, refund_client, account_client]
+
+    async def close(self) -> None:
+        """Close the underlying HTTP clients."""
+        for client in self._clients:
+            await client.close()
+
+    async def __aenter__(self) -> "Toffee":
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
+        await self.close()
+
 
     async def checkout(self, req: CreateSessionRequest, options: RequestOptions | None = None) -> Session:
         """Convenience method: creates a payment session."""

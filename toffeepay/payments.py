@@ -1,5 +1,3 @@
-import toffeepay._gen  # noqa: F401 — registers _gen on sys.path
-
 from pay.v1.payment_connect import PaymentServiceClient
 from pay.v1.payment_pb2 import (
     GetPaymentRequest,

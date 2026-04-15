@@ -1,5 +1,3 @@
-import toffeepay._gen  # noqa: F401 — registers _gen on sys.path
-
 from pay.v1.refund_connect import RefundServiceClient
 from pay.v1.refund_pb2 import (
     CreateRefundRequest,

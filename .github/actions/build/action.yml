@@ -1,0 +1,29 @@
+name: Build
+description: Install deps, generate protos, and build the distribution
+
+inputs:
+  version:
+    description: Package version
+    required: false
+    default: "0.0.0-dev"
+
+runs:
+  using: composite
+  steps:
+    - uses: snok/install-poetry@v1.4.1
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'poetry'
+    - uses: bufbuild/buf-action@v1
+      with:
+        setup_only: true
+
+    - run: poetry install --no-root
+      shell: bash
+    - run: buf generate
+      shell: bash
+    - run: poetry version ${{ inputs.version }}
+      shell: bash
+    - run: poetry build
+      shell: bash

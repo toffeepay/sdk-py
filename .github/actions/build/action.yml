@@ -4,16 +4,17 @@ description: Install deps, generate protos, and build the distribution
 inputs:
   version:
     description: Package version
-    required: true
+    required: false
+    default: "0.0.0-dev"
 
 runs:
   using: composite
   steps:
+    - uses: snok/install-poetry@v1.4.1
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
         cache: 'poetry'
-    - uses: snok/install-poetry@v1.4.1
     - uses: bufbuild/buf-action@v1
       with:
         setup_only: true

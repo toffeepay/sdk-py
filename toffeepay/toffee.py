@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Literal
 
 from connectrpc.request import RequestContext
@@ -33,24 +32,13 @@ class _AuthInterceptor:
         pass
 
 
-@dataclass
-class Config:
-    """Configuration for the ToffeePay client."""
-
-    access_token: str
-    """Bearer token for authenticating with the ToffeePay API."""
-
-    environment: Literal["production", "sandbox"] = "production"
-    """Selects between production and sandbox. Defaults to production."""
-
-
 class Toffee:
     """Client for the ToffeePay API.
 
     Usage::
 
-        client = Toffee(Config(access_token="your-token"))
-        session = await client.checkout(CreateSessionRequest(
+        toffee = Toffee(access_token="your-token")
+        session = await toffee.checkout(CreateSessionRequest(
             game_id="game-1",
             user_id="user-1",
             item=Item(title="100 Coins", price=999, currency="USD"),
@@ -63,9 +51,14 @@ class Toffee:
     accounts: AccountService
     deposits: DepositService
 
-    def __init__(self, cfg: Config) -> None:
-        base_url = SANDBOX_URL if cfg.environment == "sandbox" else PRODUCTION_URL
-        interceptors = [_AuthInterceptor(cfg.access_token)]
+    def __init__(
+        self,
+        *,
+        access_token: str,
+        environment: Literal["production", "sandbox"] = "production",
+    ) -> None:
+        base_url = SANDBOX_URL if environment == "sandbox" else PRODUCTION_URL
+        interceptors = [_AuthInterceptor(access_token)]
 
         payment_client = PaymentServiceClient(base_url, interceptors=interceptors)
         refund_client = RefundServiceClient(base_url, interceptors=interceptors)
@@ -88,7 +81,6 @@ class Toffee:
 
     async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
         await self.close()
-
 
     async def checkout(self, req: CreateSessionRequest, options: RequestOptions | None = None) -> Session:
         """Convenience method: creates a payment session."""

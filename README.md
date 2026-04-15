@@ -11,12 +11,12 @@ pip install toffeepay-sdk
 ## Usage
 
 ```python
-from toffeepay import Toffee, Config, CreateSessionRequest, Item, CreateRefundRequest
+from toffeepay import Toffee, CreateSessionRequest, Item, CreateRefundRequest
 
-client = Toffee(Config(access_token="your-access-token"))
+toffee = Toffee(access_token="your-access-token")
 
 # Checkout
-session = await client.checkout(CreateSessionRequest(
+session = await toffee.checkout(CreateSessionRequest(
     item=Item(title="Gem Pack 50", price=100, currency="USD"),
     game_id="your-game-id",
     user_id="user-id",
@@ -26,7 +26,7 @@ session = await client.checkout(CreateSessionRequest(
 print(session.url)  # redirect the user here
 
 # Refund
-refund = await client.refund(CreateRefundRequest(payment_id="pay_123"))
+refund = await toffee.refund(CreateRefundRequest(payment_id="pay_123"))
 ```
 
 ### Idempotency
@@ -36,12 +36,12 @@ Pass an idempotency key to protect against duplicate operations:
 ```python
 from toffeepay import RequestOptions
 
-session = await client.checkout(
+session = await toffee.checkout(
     CreateSessionRequest(...),
     RequestOptions(idempotency_key="unique-key-123"),
 )
 
-refund = await client.refund(
+refund = await toffee.refund(
     CreateRefundRequest(payment_id="pay_123"),
     RequestOptions(idempotency_key="refund-key-456"),
 )
@@ -50,10 +50,7 @@ refund = await client.refund(
 ### Sandbox
 
 ```python
-client = Toffee(Config(
-    access_token="your-sandbox-token",
-    environment="sandbox",
-))
+toffee = Toffee(access_token="your-sandbox-token", environment="sandbox")
 ```
 
 ## Resources
@@ -61,42 +58,42 @@ client = Toffee(Config(
 ### Sessions
 
 ```python
-session = await client.sessions.create(CreateSessionRequest(...))
-session = await client.sessions.get("sess_123")
-status  = await client.sessions.status("sess_123")
-list_   = await client.sessions.list(ListSessionsRequest(game_id="game_1"))
-await client.sessions.cancel("sess_123")
+session = await toffee.sessions.create(CreateSessionRequest(...))
+session = await toffee.sessions.get("sess_123")
+status  = await toffee.sessions.status("sess_123")
+list_   = await toffee.sessions.list(ListSessionsRequest(game_id="game_1"))
+await toffee.sessions.cancel("sess_123")
 ```
 
 ### Payments
 
 ```python
-payment = await client.payments.get("pay_123")
-list_   = await client.payments.list(ListPaymentsRequest(game_id="game_1"))
-await client.payments.complete("pay_123")
-await client.payments.cancel("pay_123")
+payment = await toffee.payments.get("pay_123")
+list_   = await toffee.payments.list(ListPaymentsRequest(game_id="game_1"))
+await toffee.payments.complete("pay_123")
+await toffee.payments.cancel("pay_123")
 ```
 
 ### Refunds
 
 ```python
-refund = await client.refunds.create(CreateRefundRequest(payment_id="pay_123"))
-refund = await client.refunds.get("ref_123")
-list_  = await client.refunds.list(ListRefundsRequest(payment_id="pay_123"))
+refund = await toffee.refunds.create(CreateRefundRequest(payment_id="pay_123"))
+refund = await toffee.refunds.get("ref_123")
+list_  = await toffee.refunds.list(ListRefundsRequest(payment_id="pay_123"))
 ```
 
 ### Accounts
 
 ```python
-account = await client.accounts.get("acc_123")
-list_   = await client.accounts.list(ListAccountsRequest(game_id="game_1"))
+account = await toffee.accounts.get("acc_123")
+list_   = await toffee.accounts.list(ListAccountsRequest(game_id="game_1"))
 ```
 
 ### Deposits
 
 ```python
-deposit = await client.deposits.get("dep_123")
-list_   = await client.deposits.list(ListDepositsRequest(game_id="game_1"))
+deposit = await toffee.deposits.get("dep_123")
+list_   = await toffee.deposits.list(ListDepositsRequest(game_id="game_1"))
 ```
 
 ## Code Generation

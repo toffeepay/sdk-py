@@ -1,6 +1,6 @@
 """ToffeePay Python SDK."""
 
-from .toffee import Config, Toffee
+from .toffee import Toffee
 from .options import RequestOptions
 from .types import (
     Item,
@@ -34,7 +34,6 @@ from .types import (
 )
 
 __all__ = [
-    "Config",
     "Toffee",
     "RequestOptions",
     "Item",

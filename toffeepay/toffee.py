@@ -4,7 +4,7 @@ from typing import Literal
 
 from connectrpc.request import RequestContext
 from pay.v1.payment_connect import PaymentServiceClient
-from pay.v1.payment_pb2 import CreateSessionRequest, Session
+from pay.v1.payment_pb2 import CreateSessionRequest, Item, Session
 from pay.v1.refund_connect import RefundServiceClient
 from pay.v1.refund_pb2 import CreateRefundRequest, Refund
 from wallet.v1.account_connect import AccountServiceClient
@@ -26,10 +26,6 @@ class _AuthInterceptor:
 
     async def on_start(self, ctx: RequestContext) -> None:
         ctx.request_headers()["Authorization"] = f"Bearer {self._token}"
-        return None
-
-    async def on_end(self, token: None, ctx: RequestContext, error: Exception | None) -> None:
-        pass
 
 
 class Toffee:
@@ -79,13 +75,40 @@ class Toffee:
     async def __aenter__(self) -> "Toffee":
         return self
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
+    async def __aexit__(self, *_) -> None:
         await self.close()
 
-    async def checkout(self, req: CreateSessionRequest, options: RequestOptions | None = None) -> Session:
-        """Convenience method: creates a payment session."""
-        return await self.sessions.create(req, options)
+    async def checkout(
+        self,
+        *,
+        game_id: str,
+        user_id: str,
+        item: Item,
+        return_url: str = "",
+        wallet_enabled: bool = False,
+        options: RequestOptions | None = None,
+    ) -> Session:
+        resp = await self.sessions.create(
+            CreateSessionRequest(
+                game_id=game_id,
+                user_id=user_id,
+                item=item,
+                return_url=return_url,
+                wallet_enabled=wallet_enabled,
+            ),
+            options,
+        )
+        return resp.session
 
-    async def refund(self, req: CreateRefundRequest, options: RequestOptions | None = None) -> Refund:
-        """Convenience method: creates a refund."""
-        return await self.refunds.create(req, options)
+    async def refund(
+        self,
+        *,
+        payment_id: str,
+        reason: str = "",
+        options: RequestOptions | None = None,
+    ) -> Refund:
+        resp = await self.refunds.create(
+            CreateRefundRequest(payment_id=payment_id, reason=reason),
+            options,
+        )
+        return resp.refund

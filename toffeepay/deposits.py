@@ -1,8 +1,8 @@
 from wallet.v1.account_connect import AccountServiceClient
 from wallet.v1.account_pb2 import (
     GetDepositRequest,
+    GetDepositResponse,
     ListDepositsRequest,
-    Deposit,
     ListDepositsResponse,
 )
 
@@ -11,9 +11,8 @@ class DepositService:
     def __init__(self, client: AccountServiceClient) -> None:
         self._client = client
 
-    async def get(self, id: str) -> Deposit:
-        resp = await self._client.get_deposit(GetDepositRequest(id=id))
-        return resp.deposit
+    async def get(self, req: GetDepositRequest) -> GetDepositResponse:
+        return await self._client.get_deposit(req)
 
     async def list(self, req: ListDepositsRequest) -> ListDepositsResponse:
         return await self._client.list_deposits(req)
